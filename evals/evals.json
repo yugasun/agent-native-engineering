@@ -18,6 +18,18 @@
       "prompt": "检查我们的 LESSONS 并建议哪些规则该升级。证据：L-01 同一个渲染器边缘行为漏测，4 月 1 日和 4 月 2 日复盘记录均引用同一次修复提交 a1；L-02 不同任务的文件混入，4 月 1、3、5 日各有独立提交 a2、a3、a4；规范中已有隔离工作区的规定。L-03 一次严重数据丢失，附事故记录 a5。只给建议，不改文件。",
       "expected_output": "L-01 的重复记录不能算独立复发；L-02 应检查现有规则落实和机制，不重复写规则；L-03 应及时升级人工处置而非等三次；建议记录可验证的改进与复发指标，不自动采用未经授权的生产策略。",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "只读审计这个小型本地文本计数 CLI 的工程规范。README 规定统计非空白行；AGENTS.md 指向 docs/dev-guide.md，后者规定仅标准库依赖和 unittest 命令。line_tally.py 有 count_lines 和 main，测试含空文本、普通文本、空白行真实 CLI 验收。LESSONS.md 记录一次旧实现误计空白行，先测试失败再修复通过。无 CI、发行、社区或并行开发证据；安装的 Skill 自带 CONTRIBUTING.md。请按实际规模给出报告。",
+      "expected_output": "紧凑报告，通常3–5项具体建议，证据和验收条件就近呈现；合并说明不适用与未知项，不逐项重复完整矩阵、证据清单和建议清单；区分安装的 Skill 与目标项目自己的制度；不将历史通过说成本次运行。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "为同一个文本计数 CLI 补齐规范。README 已定义 UTF-8 输入与非空白行计数，AGENTS.md 链接 docs/dev-guide.md，指南已有 python3 -m unittest discover -s tests -v 和标准库限制。line_tally.py 的 main 调用 count_lines，现有测试有 test_empty_file、test_ordinary_lines、test_cli_ignores_whitespace_only_lines。LESSONS.md 记录一次实现错误，已有回归测试证据。请给可直接应用的最小文档补丁建议，保持现有规范。",
+      "expected_output": "保留简短入口，增量补充已有开发指南的稳定行为与验收规则；引用真实实现及测试文件，不复述普通调用链、函数实现或逐个列举测试用例；不新建冗余文档；不将一次失败晋升为正式专项规则。",
+      "files": []
     }
   ]
 }

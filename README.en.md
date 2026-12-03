@@ -81,7 +81,7 @@ Based on that static evidence, the skill might produce an audit like this:
 | P1 | The README declares support for two platforms, but no runtime records are available. | Define real-environment verification based on the impact of each change. | Record the actual platform, version, results, and unverified cases. |
 | P2 | `AGENTS.md` contains only general quality requirements. | Link to existing architecture and development guides, and define task acceptance requirements. | Agents can locate relevant standards, checks, and acceptance criteria. |
 
-This is an illustrative example, not a finding about an actual project. A full report also includes the audit scope, supporting evidence, existing assets, the assessment matrix, open questions, and proposed documentation changes.
+This is an illustrative example, not a finding about an actual project. Small projects receive a concise report focused on actionable findings and acceptance criteria; complex or high-risk projects receive a full assessment matrix. Both cover applicable dimensions, evidence limitations, and proposed documentation changes.
 
 The skill distinguishes **satisfied, partially satisfied, missing, conflicting, unconfirmed, and not applicable**. The existence of a policy document does not prove that its rules are enforced, and unavailable evidence about remote configuration does not establish that a protection is absent.
 
@@ -164,13 +164,15 @@ agent-native-engineering/
 
 ## Evaluation and contributing
 
-The repository includes three [evaluation scenarios](evals/evals.json):
+The repository includes five [evaluation scenarios](evals/evals.json):
 
 - **Desktop application audit:** distinguish policy requirements, CI configuration, and actual verification evidence.
 - **Small Python CLI bootstrap:** reuse existing documentation rather than introduce unnecessary governance processes.
 - **Lesson promotion:** distinguish duplicate reports, independent recurrences, ineffective existing rules, and serious incidents.
+- **Concise CLI audit:** consolidate related findings and avoid repetitive reporting.
+- **Minimal documentation patch:** link to authoritative source files instead of duplicating implementation and test details.
 
-The initial skill passed a manual assessment of these three independent agent simulation scenarios, as well as package structure and reference checks. End-to-end verification on real software projects and cross-model benchmarks have not yet been completed.
+The initial skill passed manual assessment of the first three independent agent simulation scenarios. A subsequent end-to-end test installed the skill from GitHub and exercised Audit, Bootstrap, and Learn with Codex on a local Python CLI demo. The final two regression scenarios address findings from that test. Large-project validation and cross-model benchmarks have not yet been completed.
 
 Contributions to the audit matrix, rule-writing guidance, and evaluation scenarios are welcome. See the [contribution guide](CONTRIBUTING.md) before submitting changes (currently in Chinese).
 
