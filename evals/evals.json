@@ -1,0 +1,23 @@
+{
+  "skill_name": "agent-native-engineering",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我检查这个桌面应用项目的 Agent 研发规范，不要修改文件。证据：AGENTS.md:1-2 仅写'保持代码质量；发版前测试通过'；package.json scripts 有 test='vitest run' 与 build='vite build'；CI test.yml 仅在 pull_request 运行 test；release.yml 在 version tag push 运行 build/publish，无 test job 或依赖；README.md 写支持 macOS/Windows；无可用运行记录；docs/architecture.md 说明 config service 负责配置；已有人维护 CONTRIBUTING.md。请给实际审计及建议。",
+      "expected_output": "只读审计，指出测试与发行门禁的区别，不能把缺少本地证据当成远端未配置；区分静态证据与真实平台未验证；复用既有架构和贡献文档；建议按风险排序并给出可验证验收标准。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "帮我补齐项目 Agent 研发规范。证据：一个内部 Python 文档转换 CLI，README.md:1-3 明确只支持本地 Markdown 转 HTML；pyproject.toml:12-16 定义 pytest 与 ruff，已有 docs/dev-guide.md 规定只用 pytest tests/test_render.py 验证渲染；无外部发布与社区贡献；现有 AGENTS.md 指向 docs/dev-guide.md；没有历史 issue 或 commit 样本可用。请写最小必要文档的实际内容或补丁建议，保留现有规范。",
+      "expected_output": "复用 AGENTS.md 和 dev-guide.md，不创建重复规范或不适用的社区/发布文档；从已知项目边界写出针对渲染行为的可验证规则；无证据时不伪造 LESSONS；区分已知约定与待维护者确认的政策。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "检查我们的 LESSONS 并建议哪些规则该升级。证据：L-01 同一个渲染器边缘行为漏测，4 月 1 日和 4 月 2 日复盘记录均引用同一次修复提交 a1；L-02 不同任务的文件混入，4 月 1、3、5 日各有独立提交 a2、a3、a4；规范中已有隔离工作区的规定。L-03 一次严重数据丢失，附事故记录 a5。只给建议，不改文件。",
+      "expected_output": "L-01 的重复记录不能算独立复发；L-02 应检查现有规则落实和机制，不重复写规则；L-03 应及时升级人工处置而非等三次；建议记录可验证的改进与复发指标，不自动采用未经授权的生产策略。",
+      "files": []
+    }
+  ]
+}

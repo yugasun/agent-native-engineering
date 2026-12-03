@@ -1,0 +1,17 @@
+# Magpie 设计依据
+
+本 Skill 是独立的项目工程规范诊断方法，非 Magpie 官方 Skill。基于 2026 年 11 月至 12 月的公开研究，将项目特定做法提炼为可迁移的文档与工程质量原则。
+
+| 来源 | 提炼内容 |
+| --- | --- |
+| [作者公开工作流](https://x.com/yetone/status/2109855710444237018) | 反馈处理与历史质量复盘分开；任务结束应关注实际交付。此 Skill 只检查相关文档和证据，不运行自动化 Loop。 |
+| [作者关于产品决策的说明](https://x.com/yetone/status/2109872805668147561) | 记忆与设计文档支持一致的产品取舍；私人记忆未公开。 |
+| [AGENTS.md](https://github.com/yetone/magpie/blob/main/AGENTS.md) | 简短指令入口，按任务读取相关文档。 |
+| [子系统设计索引](https://github.com/yetone/magpie/blob/main/docs/subsystems/README.md) | 真实职责、运行路径、行为契约与变更证据。 |
+| [工程规范](https://github.com/yetone/magpie/blob/main/docs/code-standards.md) | 可验证的行为、回归测试、独立审查、提交和验证证据。 |
+| [LESSONS.md](https://github.com/yetone/magpie/blob/main/LESSONS.md) | 失败经验由规则、原因和证据构成；不同日期反复出现后晋升。 |
+| [贡献规范](https://github.com/yetone/magpie/blob/main/docs/contributors.md) | 第三方贡献需要审查，明确维护者决策边界。 |
+| [三端环境说明](https://x.com/yetone/status/2109856834010132602) | 通过实际运行环境确认产品行为，不仅依赖静态检查。 |
+| [测试工作流](https://github.com/yetone/magpie/blob/main/.github/workflows/test.yml)、[发行工作流](https://github.com/yetone/magpie-releases/blob/main/.github/workflows/release.yml) | 区分文档规定、配置所显示的门禁和真实执行记录。仅凭公开配置不能证明每一次发行都通过强制门禁。 |
+
+适配说明：检查矩阵、优先级、独立复发去重、项目分级裁剪、人工批准边界、审计报告格式均为本 Skill 的设计建议，并非 Magpie 对外承诺的规则。不要直接复制 Magpie 的产品偏好、测试命令、发行频率或内部基础设施。引用的上游文档会变化，审计目标项目时以其实际证据为准。
