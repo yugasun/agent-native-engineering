@@ -1,61 +1,151 @@
 # Agent Native Engineering
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-blue)](https://agentskills.io/)
 
-一个面向 AI Agent 参与软件研发的工程规范 Skill。受 [Magpie](https://github.com/yetone/magpie) 的研发实践启发，帮助团队检查项目规范、补齐必要文档，并将真实失败经验转化为可以复用、验证的工程规则。
+**让 Agent 理解你项目的研发规范，并帮助团队持续改进这些规范。**
 
-**目标不是让 Agent 发更多版本，而是让每次交付更可靠，让已经解决的问题不再反复出现。**
+一个受 [Magpie](https://github.com/yetone/magpie) 研发实践启发的 Agent Skill，适用于新项目的工程规范建设，也适用于已有项目的规范检查和研发复盘。
 
-## 能做什么
+## 为什么需要这个 Skill？
 
-| 模式 | 用途 | 示例指令 |
-| --- | --- | --- |
-| Audit（默认） | 只读检查项目规范、证据和执行机制，提供优先级建议 | 检查当前项目的 Agent 研发规范，给出改进建议 |
-| Bootstrap | 基于真实仓库增量补齐必要的规范文档 | 参考 Magpie 研发思想，帮我补齐项目规范 |
-| Learn | 检查实际失败与返工记录，建议经验如何合并、晋升或转化为检查 | 检查 LESSONS，哪些经验应该进入正式规范？ |
+Agent 写代码越来越快，但在实际研发中，我们仍然经常遇到这些问题：
 
-检查覆盖 Agent 上下文、产品判断、架构、变更范围、回归测试、真实环境、审查与交付、并行隔离、发布门禁、反馈、贡献治理、经验沉淀和效果衡量，共 13 个维度。详见[检查矩阵](references/audit-matrix.md)。
+- 每次开启新会话，都要重新解释项目背景和一些早已确定的设计原则。
+- `AGENTS.md` 越写越长，Agent 却不知道修改某个模块前该看哪份文档。
+- 测试全部通过，用户实际遇到的问题却没有解决。
+- 同一类错误反复出现，之前的返工经验没有被后续任务利用。
+- 文档里要求测试通过才能发版，实际的 CI 配置却未必执行了这项要求。
 
-## 安装
+这些问题很难只靠更强的模型解决。Agent 同样需要清晰的项目知识、可验证的工程约束，以及来自实际研发的反馈。
 
-本项目遵循 [Agent Skills](https://agentskills.io/) 的目录约定，无额外运行时依赖。将整个仓库目录复制到所用 Agent 的技能目录中，保留 `SKILL.md` 和 `references/` 的相对位置。
+Agent Native Engineering 帮助团队从现有仓库出发，把这些基础工作做好，而不是机械地复制其他项目的规范。
 
-例如，在目标软件项目根目录中执行（将 `SOURCE` 替换为本仓库的实际路径）：
+## 快速开始
+
+### 1. 安装 Skill
+
+本项目采用 [Agent Skills](https://agentskills.io/) 的目录约定。Skill 本身无需安装额外的运行时依赖，保留 `SKILL.md` 与 `references/` 的相对目录结构即可。
+
+从 GitHub 获取仓库（私有仓库需要拥有读取权限，并已完成 GitHub SSH 或 HTTPS 认证）：
+
+```bash
+git clone git@github.com:yugasun/agent-native-engineering.git
+```
+
+在需要检查的目标软件项目根目录执行以下命令。将 `SOURCE` 改为刚刚克隆的仓库路径，或已有本地副本的路径：
 
 ```bash
 SOURCE="$HOME/Desktop/claw-projects/agent-native-engineering"
 DEST=".agents/skills/agent-native-engineering"
-# 使用尚未存在的目标路径，避免覆盖已有技能。
-if [ ! -e "$DEST" ]; then
+
+if [ -e "$DEST" ]; then
+  echo "Skill 已存在，请先检查现有版本：$DEST"
+else
   mkdir -p "$DEST"
   cp "$SOURCE/SKILL.md" "$DEST/"
   cp -R "$SOURCE/references" "$DEST/"
 fi
 ```
 
-Claude Code 项目技能可将 `DEST` 换成 `.claude/skills/agent-native-engineering`；个人级安装则使用相应客户端支持的用户技能目录。不同客户端的发现和调用方式可能不同。如果没有技能发现功能，直接请 Agent 阅读本仓库的 `SKILL.md` 并遵循其中指引。
+Claude Code 项目级安装可将 `DEST` 改为 `.claude/skills/agent-native-engineering`。其他支持 Agent Skills 的客户端，请使用其文档中指定的技能目录。部分客户端也支持用户级安装，供多个项目共享。
 
-## 快速开始
+即使客户端不支持自动发现 Skill，也可以直接让 Agent 读取本仓库的 [SKILL.md](SKILL.md)，再按其中的指引检查目标项目。
 
-在希望检查的软件项目中打开 Agent，发出以下指令之一：
+### 2. 在项目中使用
 
-- **只读评估：** 使用 `agent-native-engineering` 检查当前项目，列出有证据的规范缺口和 P0/P1/P2 改进建议，不修改文件。
-- **补齐规范：** 使用 `agent-native-engineering` 完善当前仓库的研发规范，优先保留并复用已有文档。
-- **经验复盘：** 使用 `agent-native-engineering` 分析已有失败记录，找出重复发生的错误，建议哪些规则应该晋升，哪些需要变成可验证的检查。
+打开对应项目，向 Agent 发出以下指令：
 
-Audit 会区分文档描述、配置实现与真实运行证据，并明确列出未知项。Bootstrap 仅在明确授权时修改规范文档；不自动修改 CI、执行发布或发送消息。
+```text
+使用 agent-native-engineering 检查当前项目的研发规范，
+分析现有文档、测试、CI 与实际代码是否一致，
+按优先级给出改进建议和验收条件。先不要修改文件。
+```
 
-## 核心原则
+根据任务需要选择三种模式：
 
-1. **上下文按需加载：** 简短的 Agent 指令入口按任务链接到真实的设计与工程约定。
-2. **规则有证据：** 每条建议依据现有代码、文档、配置或实际任务记录，不凭空制定产品政策。
-3. **验证真实行为：** 区分构建、自动测试、实际运行和用户验收，明确未验证项。
-4. **文档与门禁分开：** 能够机械判断的质量要求，优先建议用测试或检查来验证，而不是仅增加提示词。
-5. **经验持续积累：** 从真实失败提炼候选规则；重复发生时再评估晋升。有规则却反复出错时，优先改善执行机制。
+| 模式 | 适合什么时候使用 | 示例指令 |
+| --- | --- | --- |
+| **Audit · 规范审计** | 已有项目，希望找出规范缺口和执行机制中的问题 | 检查当前项目的 Agent 研发规范 |
+| **Bootstrap · 规范补齐** | 新项目或准备引入 Agent 研发，希望完善必要文档 | 帮我补齐项目规范，优先复用已有文档 |
+| **Learn · 工程复盘** | 经常返工或发现重复错误，希望改善长期规则 | 检查 LESSONS，建议哪些经验应该进入正式规范 |
 
-## 文档组织
+Audit 是默认模式，只读。只有明确要求补齐或更新规范时，Skill 才修改相应的 Markdown 文档。
 
-Skill 会结合项目规模与风险裁剪规范，不强制创建所有文件。小型 CLI 可以只保留 `AGENTS.md` 和已有开发指南；大型系统则按模块职责组织子系统文档、产品决策、测试与发行规范、失败经验等。详见[文档结构与写法](references/document-patterns.md)。
+## 实际会输出什么？
+
+以一个支持 macOS 和 Windows 的桌面应用为例，假设仓库中的 `AGENTS.md` 要求发版前测试通过，但测试只在 PR 工作流里运行，发行工作流没有显示测试前置条件。
+
+依据这些静态证据，Skill 可以给出类似下面的审计结果：
+
+| 优先级 | 发现与证据 | 建议 | 验收条件 |
+| --- | --- | --- | --- |
+| P1 | `release.yml` 未体现对测试成功的依赖，外部门禁未知 | 核实发行门禁，并绑定测试与待发行版本 | 未满足必要测试条件时不能发布 |
+| P1 | README 声明支持两个平台，但没有实际运行记录 | 按变更影响补充真实环境验证要求 | 记录实际运行的平台、版本、结果及未测项 |
+| P2 | `AGENTS.md` 只有笼统的质量要求 | 链接已有架构和开发指南，明确任务验收方式 | Agent 能定位相关约定、检查入口及验收要求 |
+
+这是模拟示例，不是对任何实际项目的审计结论。实际报告还包括检查范围、判断依据、已有资产、完整检查矩阵、待确认问题，以及建议补充或保留的文档。
+
+Skill 会区分**已满足、部分满足、缺失、冲突、未确认、不适用**。不会因为存在某个规范文件就认定规则已落实，也不会将无法取得证据的远端配置判断为不存在。
+
+## 检查哪些方面？
+
+[完整检查矩阵](references/audit-matrix.md)包含 13 个维度，可按项目实际特点裁剪：
+
+| 领域 | 检查维度 |
+| --- | --- |
+| 项目知识 | Agent 上下文、产品判断与范围、子系统设计 |
+| 工程实现 | 修改范围、测试与回归、真实环境 |
+| 协作交付 | 审查与交付证据、并行隔离、发布与质量门禁 |
+| 用户协作 | 反馈处理、贡献与风险 |
+| 持续改进 | 复盘与知识、效果衡量 |
+
+## 补齐哪些规范文档？
+
+Skill 不要求每个项目都采用相同的目录结构。它会先识别现有权威文档，再根据实际缺口决定补充或新增哪些内容。
+
+| 文档建议 | 用途 |
+| --- | --- |
+| `AGENTS.md` 或 `CLAUDE.md` | Agent 指令入口，按任务指向相应规范 |
+| `docs/code-standards.md` | 代码修改、回归测试、审查和验收要求 |
+| `docs/subsystems/` | 模块职责、运行路径、关键行为契约 |
+| 产品文档或 ADR | 已确认的产品取舍、设计原因和重新评估条件 |
+| `LESSONS.md` | 有证据的失败经验、候选规则及晋升记录 |
+| `CONTRIBUTING.md` | 反馈处理、贡献审查和维护者决策边界 |
+| 发行或验收指南 | 支持环境、验证状态与发行审批要求 |
+
+例如，一个内部小型 CLI 已有 `AGENTS.md` 和 `docs/dev-guide.md`，可能只需增量完善开发指南，不需要再创建上述全部文件。
+
+详细写法见[规范文档组织指南](references/document-patterns.md)。
+
+## 让规范从真实研发中生长
+
+Magpie 特别值得借鉴的一点，是它把日常返工中发现的问题记录在 `LESSONS.md`，并将反复出现的经验纳入工程规范。
+
+```mermaid
+flowchart TD
+    A[研发任务] --> B[验证与审查]
+    B --> C[失败与返工证据]
+    C --> D[候选经验]
+    D --> E{是否已有对应规则}
+    E -->|已有| F[检查规则的执行与验证机制]
+    E -->|没有| G{是否满足晋升条件}
+    G -->|否| H[保留候选经验]
+    G -->|是| I[建议更新正式规范]
+    F --> J[建议可验证的改进]
+    I --> J
+    J --> K[后续任务检查复发情况]
+    K --> A
+```
+
+Skill 借鉴了这一方法，并采用三个不同日期的独立失败作为默认的候选晋升条件，允许沿用项目已有的阈值。同一次事故被记录多次不会增加独立复发次数；已有规范反复失效时，优先调查执行机制；严重问题则应立即提醒维护者处置。
+
+能通过测试或自动化检查判断的规则，优先建议转化为可验证的工程约束，而不是一味增加提示词。规则数量、提交数量和发版频率都不是质量改善的证据。
+
+## 使用边界
+
+这是一个工程规范诊断与文档维护 Skill，不是自动研发或发布系统。它不会自动启动持续监听、执行不受信任的外部代码、修改 CI 或权限、合并代码、部署、发布或发送消息。涉及这些事项时，只提供建议和验收条件，由项目负责人另行决定。
+
+未经确认的产品决策、环境能力及审批政策不会被编造成项目现行规范；未执行的测试也不会被描述为通过。
 
 ## 仓库结构
 
@@ -63,24 +153,32 @@ Skill 会结合项目规模与风险裁剪规范，不强制创建所有文件�
 agent-native-engineering/
 ├── SKILL.md                     # 技能入口
 ├── references/
-│   ├── audit-matrix.md          # 13 个检查维度
-│   ├── document-patterns.md     # 文档组织、规则写法与经验晋升
-│   └── sources.md               # 公开研究依据及适用边界
+│   ├── audit-matrix.md          # 工程检查矩阵
+│   ├── document-patterns.md     # 文档组织与经验晋升
+│   └── sources.md               # 公开研究依据
 ├── evals/
-│   └── evals.json               # 可复用评估场景
+│   └── evals.json               # 可复用评估用例
 ├── README.md
 ├── CONTRIBUTING.md
 └── LICENSE
 ```
 
-## 验证与贡献
+## 评估与贡献
 
-[评估用例](evals/evals.json)包含桌面应用只读审计、小型 Python CLI 规范补齐、历史失败经验晋升三个场景。原始 Skill 已通过这三个独立 Agent 模拟场景的人工评估；这不是生产环境端到端认证，也不代表不同模型或客户端一定产生相同结果。
+目前提供三个[评估场景](evals/evals.json)：
 
-欢迎提交新的真实工程场景、检查维度改进和评估用例。请遵循[贡献指南](CONTRIBUTING.md)。
+- 桌面应用规范审计：区分文档要求、CI 配置和真实验证证据。
+- 小型 Python CLI 规范补齐：复用既有文档，不引入不适用的治理流程。
+- 历史经验晋升：区分重复记录、独立复发、已有规则失效和严重问题。
+
+初始版本已经通过这三个独立 Agent 模拟场景的人工评估，以及技能包结构和引用检查。尚未完成真实软件项目的端到端验证或跨模型基准测试。
+
+欢迎改进检查矩阵、规则写法和评估用例。提交贡献前请阅读[贡献指南](CONTRIBUTING.md)。
 
 ## 致谢与许可证
 
-受 yetone 开源项目 Magpie 的公开研发实践启发。原始依据及适配边界见 [sources.md](references/sources.md)。本项目是独立的 Skill，并非 Magpie 官方组件，也不需要安装 Magpie。
+感谢 [yetone](https://github.com/yetone) 分享 Magpie 的研发实践，以及项目中的 [工程规范](https://github.com/yetone/magpie/blob/main/docs/code-standards.md)、[子系统设计文档](https://github.com/yetone/magpie/blob/main/docs/subsystems/README.md) 和 [LESSONS.md](https://github.com/yetone/magpie/blob/main/LESSONS.md)。更多来源与适配边界见[研究依据](references/sources.md)。
 
-使用 [MIT License](LICENSE) 开源。
+本项目是独立的 Skill，与 Magpie 官方项目无隶属关系，也不要求安装 Magpie。
+
+[MIT License](LICENSE)
