@@ -1,5 +1,7 @@
 # Agent Native Engineering
 
+简体中文 | [English](README.en.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-blue)](https://agentskills.io/)
 
 **让 Agent 理解你项目的研发规范，并帮助团队持续改进这些规范。**
@@ -24,32 +26,27 @@ Agent Native Engineering 帮助团队从现有仓库出发，把这些基础工�
 
 ### 1. 安装 Skill
 
-本项目采用 [Agent Skills](https://agentskills.io/) 的目录约定。Skill 本身无需安装额外的运行时依赖，保留 `SKILL.md` 与 `references/` 的相对目录结构即可。
+本项目遵循 [Agent Skills](https://agentskills.io/) 规范，推荐使用 [skills CLI](https://github.com/vercel-labs/skills) 安装（需要 Node.js 22.20 或更高版本）。
 
-从 GitHub 获取仓库（私有仓库需要拥有读取权限，并已完成 GitHub SSH 或 HTTPS 认证）：
-
-```bash
-git clone git@github.com:yugasun/agent-native-engineering.git
-```
-
-在需要检查的目标软件项目根目录执行以下命令。将 `SOURCE` 改为刚刚克隆的仓库路径，或已有本地副本的路径：
+在目标项目根目录执行：
 
 ```bash
-SOURCE="$HOME/Desktop/claw-projects/agent-native-engineering"
-DEST=".agents/skills/agent-native-engineering"
-
-if [ -e "$DEST" ]; then
-  echo "Skill 已存在，请先检查现有版本：$DEST"
-else
-  mkdir -p "$DEST"
-  cp "$SOURCE/SKILL.md" "$DEST/"
-  cp -R "$SOURCE/references" "$DEST/"
-fi
+npx skills add yugasun/agent-native-engineering --skill agent-native-engineering
 ```
 
-Claude Code 项目级安装可将 `DEST` 改为 `.claude/skills/agent-native-engineering`。其他支持 Agent Skills 的客户端，请使用其文档中指定的技能目录。部分客户端也支持用户级安装，供多个项目共享。
+按提示选择使用的 Agent，例如 Claude Code、Codex 或 Cursor。默认安装到当前项目；如需跨项目共享，使用全局安装：
 
-即使客户端不支持自动发现 Skill，也可以直接让 Agent 读取本仓库的 [SKILL.md](SKILL.md)，再按其中的指引检查目标项目。
+```bash
+npx skills add yugasun/agent-native-engineering --skill agent-native-engineering -g
+```
+
+当前仓库为私有仓库，安装前需确保拥有读取权限，并已配置 GitHub CLI、Git 凭据或 SSH 认证。也可以通过 SSH 地址安装：
+
+```bash
+npx skills add git@github.com:yugasun/agent-native-engineering.git --skill agent-native-engineering
+```
+
+更多客户端和安装选项见 [skills CLI 文档](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)。
 
 ### 2. 在项目中使用
 
@@ -159,6 +156,7 @@ agent-native-engineering/
 ├── evals/
 │   └── evals.json               # 可复用评估用例
 ├── README.md
+├── README.en.md                 # 英文 README
 ├── CONTRIBUTING.md
 └── LICENSE
 ```
