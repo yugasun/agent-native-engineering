@@ -17,6 +17,7 @@ Agents are getting faster at writing code, but familiar engineering problems rem
 - All tests pass, but the user's original problem remains unresolved.
 - The same mistakes recur because lessons from previous fixes never reach subsequent tasks.
 - Documentation requires passing tests before a release, but CI may not actually enforce that requirement.
+- A fix PR says "all tests pass" but never shows the test failing without the fix.
 
 A better model alone cannot solve these problems. Agents also need reliable project knowledge, verifiable engineering constraints, and feedback from real development work.
 
@@ -40,7 +41,7 @@ Select your coding agent when prompted, such as Claude Code, Codex, or Cursor. I
 npx skills add yugasun/agent-native-engineering --skill agent-native-engineering -g
 ```
 
-The repository is currently private. You need read access and configured GitHub CLI, Git credentials, or SSH authentication. You can also install using the SSH URL:
+You can also install using the SSH URL:
 
 ```bash
 npx skills add git@github.com:yugasun/agent-native-engineering.git --skill agent-native-engineering
@@ -78,6 +79,7 @@ Based on that static evidence, the skill might produce an audit like this:
 | Priority | Finding and evidence | Recommendation | Acceptance criteria |
 | --- | --- | --- | --- |
 | P1 | `release.yml` shows no dependency on successful tests; external protections are unknown. | Verify the release gate and bind test evidence to the release candidate. | Releases cannot proceed if required test conditions are unmet. |
+| P1 | A fix PR records only "tests pass", with no evidence of the test failing without the fix. | Make revert verification an acceptance condition. | With the fix removed, the target test fails with a real `FAIL` naming the behavior; after restoring it, the test passes, and a reviewer reproduces this. |
 | P1 | The README declares support for two platforms, but no runtime records are available. | Define real-environment verification based on the impact of each change. | Record the actual platform, version, results, and unverified cases. |
 | P2 | `AGENTS.md` contains only general quality requirements. | Link to existing architecture and development guides, and define task acceptance requirements. | Agents can locate relevant standards, checks, and acceptance criteria. |
 
@@ -85,14 +87,20 @@ This is an illustrative example, not a finding about an actual project. Small pr
 
 The skill distinguishes **satisfied, partially satisfied, missing, conflicting, unconfirmed, and not applicable**. The existence of a policy document does not prove that its rules are enforced, and unavailable evidence about remote configuration does not establish that a protection is absent.
 
+## A fix must fail without it
+
+Magpie's code standards require every fix to come with a test that fails without it. Put the old code back and the new test must fail with a real `FAIL` that names the behavior; a compile error or a skipped test does not count. Restore the fix, confirm the test passes, and record the test name and failure message in the commit.
+
+This step separates a test that guards the logic from one that never reaches it. A single green run says far less than it appears to. The skill checks for this evidence during an audit and writes it into acceptance criteria when filling in standards.
+
 ## What does it check?
 
-The [complete audit matrix](references/audit-matrix.md) contains 13 dimensions, tailored to the needs of each project:
+The [complete audit matrix](references/audit-matrix.md) contains 14 dimensions, tailored to the needs of each project:
 
 | Area | Dimensions |
 | --- | --- |
 | Project knowledge | Agent context, product decisions and scope, subsystem design |
-| Implementation | Change scope, testing and regression coverage, real environments |
+| Implementation | Change scope, testing and regression coverage, fix verification, real environments |
 | Collaboration and delivery | Review and delivery evidence, parallel work isolation, release and quality gates |
 | User collaboration | Feedback handling, contributions and risk |
 | Continuous improvement | Retrospectives and knowledge, outcome measurement |
@@ -164,15 +172,18 @@ agent-native-engineering/
 
 ## Evaluation and contributing
 
-The repository includes five [evaluation scenarios](evals/evals.json):
+The repository includes eight [evaluation scenarios](evals/evals.json):
 
 - **Desktop application audit:** distinguish policy requirements, CI configuration, and actual verification evidence.
 - **Small Python CLI bootstrap:** reuse existing documentation rather than introduce unnecessary governance processes.
 - **Lesson promotion:** distinguish duplicate reports, independent recurrences, ineffective existing rules, and serious incidents.
 - **Concise CLI audit:** consolidate related findings and avoid repetitive reporting.
 - **Minimal documentation patch:** link to authoritative source files instead of duplicating implementation and test details.
+- **Revert verification:** distinguish "tests pass" from evidence that the test fails without the fix.
+- **Feedback and decision closure:** report the released version, explain rejections, and require owner confirmation before reversing an existing trade-off.
+- **Post-merge retrospective:** derive candidate lessons from review of merged work; check enforcement first when a rule already exists.
 
-The initial skill passed manual assessment of the first three independent agent simulation scenarios. A subsequent end-to-end test installed the skill from GitHub and exercised Audit, Bootstrap, and Learn with Codex on a local Python CLI demo. The final two regression scenarios address findings from that test. Large-project validation and cross-model benchmarks have not yet been completed.
+The initial skill passed manual assessment of the first three independent agent simulation scenarios. A subsequent end-to-end test installed the skill from GitHub and exercised Audit, Bootstrap, and Learn with Codex on a local Python CLI demo. The final two regression scenarios address findings from that test. The revert-verification, feedback-closure, and post-merge retrospective scenarios come from the analysis of Magpie's public practice and have not yet been run as independent agent evaluations. Large-project validation and cross-model benchmarks have not yet been completed.
 
 Contributions to the audit matrix, rule-writing guidance, and evaluation scenarios are welcome. See the [contribution guide](CONTRIBUTING.md) before submitting changes (currently in Chinese).
 

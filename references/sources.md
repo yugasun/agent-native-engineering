@@ -4,14 +4,16 @@
 
 | 来源 | 提炼内容 |
 | --- | --- |
-| [作者公开工作流](https://x.com/yetone/status/2109855710444237018) | 反馈处理与历史质量复盘分开；任务结束应关注实际交付。此 Skill 只检查相关文档和证据，不运行自动化 Loop。 |
+| [作者公开工作流](https://x.com/yetone/status/2109855710444237018) | 反馈处理、社交反馈与已合并代码的定期复查相互独立；经验来自实际交付与返工，而非监听本身。此 Skill 只检查相关文档和证据，不运行自动化 Loop。 |
 | [作者关于产品决策的说明](https://x.com/yetone/status/2109872805668147561) | 记忆与设计文档支持一致的产品取舍；私人记忆未公开。 |
 | [AGENTS.md](https://github.com/yetone/magpie/blob/main/AGENTS.md) | 简短指令入口，按任务读取相关文档。 |
 | [子系统设计索引](https://github.com/yetone/magpie/blob/main/docs/subsystems/README.md) | 真实职责、运行路径、行为契约与变更证据。 |
-| [工程规范](https://github.com/yetone/magpie/blob/main/docs/code-standards.md) | 可验证的行为、回归测试、独立审查、提交和验证证据。 |
+| [工程规范](https://github.com/yetone/magpie/blob/main/docs/code-standards.md) | 可验证的行为、修复必须附回退失败的测试、审查者实际运行并绑定被审查提交；自动化检查优先于提示词。 |
 | [LESSONS.md](https://github.com/yetone/magpie/blob/main/LESSONS.md) | 失败经验由规则、原因和证据构成；不同日期反复出现后晋升。 |
 | [贡献规范](https://github.com/yetone/magpie/blob/main/docs/contributors.md) | 第三方贡献需要审查，明确维护者决策边界。 |
 | [三端环境说明](https://x.com/yetone/status/2109856834010132602) | 通过实际运行环境确认产品行为，不仅依赖静态检查。 |
 | [测试工作流](https://github.com/yetone/magpie/blob/main/.github/workflows/test.yml)、[发行工作流](https://github.com/yetone/magpie-releases/blob/main/.github/workflows/release.yml) | 区分文档规定、配置所显示的门禁和真实执行记录。仅凭公开配置不能证明每一次发行都通过强制门禁。 |
+| [Issue #8171](https://github.com/yetone/magpie/issues/8171) | 从反馈到发版的闭环：发布后回到原讨论确认版本，用户确认前不宣称解决。 |
+| [审查记录 #1311](https://github.com/yetone/magpie/pull/1311) | 回退检查作为审查项：撤掉修复后测试以真实 `FAIL` 失败，而不是编译错误。 |
 
-适配说明：检查矩阵、优先级、独立复发去重、项目分级裁剪、人工批准边界、审计报告格式均为本 Skill 的设计建议，并非 Magpie 对外承诺的规则。不要直接复制 Magpie 的产品偏好、测试命令、发行频率或内部基础设施。引用的上游文档会变化，审计目标项目时以其实际证据为准。
+适配说明：检查矩阵、优先级、独立复发去重、项目分级裁剪、人工批准边界、审计报告格式均为本 Skill 的设计建议，并非 Magpie 对外承诺的规则。不要直接复制 Magpie 的产品偏好、测试命令、验收步骤、发布通知渠道、晋升阈值或内部基础设施。引用的上游文档会变化，审计目标项目时以其实际证据为准。
