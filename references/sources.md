@@ -6,7 +6,7 @@
 | --- | --- |
 | [11 天发了 1028 个版本，Magpie 是怎么让 AI 自主研发的？](https://yugasun.com/post/magpie-agent-native-software-development) | 本项目的背景文章：历史决策、三类工作循环、回退验证与经验晋升；发版数量是案例背景，不是本 Skill 的质量目标。 |
 | [作者公开工作流](https://x.com/yetone/status/2109855710444237018) | 反馈处理、社交反馈与已合并代码的定期复查相互独立；经验来自实际交付与返工，而非监听本身。此 Skill 只检查相关文档和证据，不运行自动化 Loop。 |
-| [作者关于产品决策的说明](https://x.com/yetone/status/2109872805668147561) | 记忆与设计文档支持一致的产品取舍；私人记忆未公开。 |
+| [作者关于产品决策的说明](https://x.com/yetone/status/2109872805668147561) | 历史产品讨论与设计文档共同支持新需求判断。Decide 将这一做法用于本地开发，查找项目可访问的记录，比较旧前提、新事实和适用范围。作者私人记忆未公开。 |
 | [AGENTS.md](https://github.com/yetone/magpie/blob/main/AGENTS.md) | 简短指令入口，按任务读取相关文档。 |
 | [子系统设计索引](https://github.com/yetone/magpie/blob/main/docs/subsystems/README.md) | 真实职责、运行路径、行为契约与变更证据。 |
 | [工程规范](https://github.com/yetone/magpie/blob/main/docs/code-standards.md) | 可验证的行为、修复必须附回退失败的测试、审查者实际运行并绑定被审查提交；自动化检查优先于提示词。 |

@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · English · [MIT](LICENSE) · [Contributing](CONTRIBUTING.md)
 
-**Check whether your engineering standards hold up against the designs, tests, and delivery records in your repository.**
+**Give your local coding agent the context behind a feature request. Following Magpie’s approach, it checks past discussions and design documents to decide what should change and what should stay the same.**
 
-A pull request says all 37 tests passed. Would the new test catch the crash the user reported? Did the released build include the fix? Did the reporter hear what was verified? This [Agent Skill](https://agentskills.io/specification) traces the evidence, identifies gaps, and suggests concrete acceptance criteria.
+Why did the team turn this feature down last time? Does that constraint still apply? This [Agent Skill](https://agentskills.io/specification) traces earlier decisions and turns differences between old and new requirements into a proposed scope and acceptance checks. It also audits engineering standards, reviews evidence for fixes, and turns recurring failures into reusable rules.
 
 The default is read-only. The skill edits Markdown in the target project only when explicitly asked to create or update standards or lessons.
 
@@ -19,10 +19,10 @@ npx skills add yugasun/agent-native-engineering --skill agent-native-engineering
 Open the project in an Agent Skills client such as Codex or Claude Code. The instructions and reference material are in Chinese. You can request an English report.
 
 ```text
-Use agent-native-engineering for a read-only audit in English. Trace one critical
-user journey through the project guide, implementation, tests, and CI. Rank
-findings by risk, cite evidence, and give a minimal acceptance check for each.
-Flag what you couldn't verify. Leave files unchanged.
+Use agent-native-engineering before I add bulk archiving to the desktop app.
+Check earlier discussions and designs. What has changed since the original
+request? Recommend the smallest change and acceptance checks for both new
+and existing behavior. Answer in English and leave files unchanged.
 ```
 
 <details>
@@ -50,15 +50,49 @@ For manual installation, copy `SKILL.md`, `references/`, and `LICENSE` together 
 
 </details>
 
+## Initialize a new project in one request
+
+After installation, open your coding assistant at the project root and send this request.
+
+```text
+Use agent-native-engineering to initialize this new project's engineering
+standards. Write the files now. This is an offline notes app that stores
+notes only on this device.
+```
+
+Replace the app description with your own goals and constraints, or omit it. You can start with an empty directory before choosing a stack. The default setup creates four files.
+
+| File | Purpose |
+| --- | --- |
+| `AGENTS.md` | Direct the next session to the three documents below by task. |
+| `LESSON.md` | Explain how to find, record, and review lessons. Add the first entry after a real incident. |
+| `docs/design.md` | Preserve scope, trade-offs, and sources for comparing future requests against earlier decisions. |
+| `docs/code-standards.md` | Set expectations for changes, regression tests, and delivery evidence. For example, verify that notes can be saved and reopened offline. |
+
+The skill reuses an existing `LESSONS.md` or development guide. Repeated runs fill gaps and leave complete documents alone. For a read-only preview, add “Show the proposed files without writing them.”
+
+## Recover the reasoning behind a decision
+
+Imagine the team rejected bulk archiving because users couldn't undo mistakes. The desktop app now supports recovery, but mobile still doesn't. The design requires undo for every bulk operation. Only part of the original constraint has changed.
+
+| Evidence the agent finds | Impact on the proposed change |
+| --- | --- |
+| The original discussion cites irreversible mistakes | Revisit desktop support. Restoring one item doesn't establish that an entire batch can be undone. |
+| The design requires undo for bulk actions | Verify batch recovery and ask the decision owner to revisit desktop support. Keep mobile behavior unchanged. |
+| Existing tests cover single items only | Check that undo restores the whole batch, leaves unselected items untouched, and preserves single-item behavior. |
+
+Invoke the skill by name or link designs and discussions from the project's existing `AGENTS.md` or `CLAUDE.md` using the [entry point example](references/document-patterns.md#agent-入口). Access to past conversations depends on the client. The agent uses authorized project sources and identifies missing history. You can supply a redacted summary when needed.
+
 ## Choose a task
 
 Describe the outcome and scope in plain language. For a single request, PR, or report, the skill focuses on the relevant evidence.
 
 | Mode | Example request | What you get |
 | --- | --- | --- |
-| **Audit** | Check whether a vendor price cut changes the decision in our ADR. | Original trade-offs, changed facts, outstanding costs, and options for the decision owner |
-| **Bootstrap** | Add fix verification to the existing developer guide for my personal CLI. | Minimal documentation edits, checks performed, and any unverified items. Existing commands and entry points stay in place |
-| **Learn** | Review reworked PRs and LESSONS. Only recommend which lessons to promote. | Independent incidents, causes, evidence of enforcement gaps, and ways to verify improvements |
+| **Decide** | Does a price cut change our earlier decision to reject this vendor? | Sources, changed assumptions, a recommended scope, and acceptance checks |
+| **Audit** | Check whether this PR's regression test would catch the original defect. | Evidence, prioritized risks, and missing verification |
+| **Bootstrap** | Initialize project standards or add fix verification to the existing developer guide only. | Scoped documentation changes, preserved conventions, and checked relative links |
+| **Learn** | Review reworked PRs and recorded lessons. Only recommend which lessons to promote. | Independent incidents, causes, evidence of enforcement gaps, and ways to verify improvements |
 
 Asking for a preview or advice keeps every mode read-only. If repository access is unavailable, provide redacted excerpts. The report will state the limits of that evidence.
 
@@ -86,7 +120,7 @@ The [audit matrix](references/audit-matrix.md) covers 14 dimensions. Small proje
 
 The skill reviews existing evidence and recommends acceptance checks. It does not run target code, revert a workspace, edit CI or permissions, start monitoring, send messages, merge, deploy, or publish. Authorized project members perform the suggested runtime checks. Review your client's file access and model data settings. Remove credentials and private information from shared examples.
 
-The repository includes [13 evaluation scenarios](evals/evals.json) covering missing verification records, cross-channel reports, project-specific promotion rules, and more. Static checks cover metadata, documentation links, and case structure. See [Contributing](CONTRIBUTING.md) to run a separate behavior evaluation.
+The repository includes [19 evaluation scenarios](evals/evals.json) covering new projects, existing documentation, partially superseded decisions, unavailable history, missing verification records, cross-channel reports, and project-specific promotion rules. Static checks cover metadata, documentation links, and case structure. See [Contributing](CONTRIBUTING.md) to run a separate behavior evaluation.
 
 ## Background and license
 
