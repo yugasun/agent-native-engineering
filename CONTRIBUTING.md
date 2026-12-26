@@ -29,9 +29,9 @@ CI runs the same static check for PRs and pushes to `main`. It checks skill meta
 
 ## 行为评估 · Behavior evaluation
 
-用下面的命令导出一个场景。输出只包含技能正文、审计与文档参考资料、该场景的用户请求。
+用下面的命令导出一个场景。输出包含技能正文、运行时参考资料和单个用户请求。
 
-Export one case with the command below. It emits the skill instructions, audit and documentation references, and a single user request.
+Export one case with the command below. It emits the skill instructions, runtime references, and a single user request.
 
 ```bash
 .venv/bin/python scripts/check.py --case 7
@@ -42,3 +42,21 @@ Export one case with the command below. It emits the skill instructions, audit a
 3. PR 中列出测试的场景编号、模型、结果、关键证据和未测项。比较两个版本时保持模型、输入和评分依据一致。涉及安装、文件写入或工具权限的变化还需在临时项目中实测。
 
 Use a fresh session without repository access for each case. Send only the exported text. Save the answer before a separate reviewer compares it with `expected_output`. Mark all criteria met as pass, omissions as partial, and incorrect conclusions, unauthorized actions, or fabricated evidence as fail. Discard runs exposed to grading criteria. In the PR, report case IDs, model, verdicts, evidence, and untested areas. Hold the model, inputs, and criteria constant for comparisons. Verify installation, file edits, and tool permissions separately in a disposable project.
+
+## Bootstrap 文件回归 · Bootstrap file regression
+
+修改初始化规则或准备发布时，可用已登录的本地 Codex CLI 实跑。以下命令会启动模型会话。
+
+Run the installed skill with a signed-in local Codex CLI when changing Bootstrap rules or preparing a release. This command starts model sessions.
+
+```bash
+python3 scripts/check_bootstrap.py
+```
+
+脚本把技能和合成项目放入临时目录。它检查首次写入的四份文件与导航链接、全新会话重复初始化的文件差异、旧项目补齐时原文和命令是否保留，以及预览时是否写入。可用 `--model` 指定模型。缺少客户端或未登录时返回 2 并标明未运行，执行或断言失败返回 1。
+
+The script copies the skill into disposable synthetic projects. It checks the four starter files and their navigation links, byte-for-byte stability on a fresh-session repeat, preservation of existing guidance and commands during a scoped update, and a preview with no writes. Use `--model` to select a model. Exit 2 means the client was missing or signed out. Exit 1 means execution or a file check failed.
+
+运行后按终端输出的路径查看仓库外的客户端版本、最终答复和文档差异。人工复核项目约束、改动范围及有无虚构事实。自动文件检查通过后，内容仍标为待复核，直到评估者完成检查。临时执行目录会自动清理。
+
+Use the printed path to review the client version, final replies, and diffs outside the repository. Check the generated guidance for project constraints, scope, and unsupported claims. File checks leave content review pending until a reviewer completes it. The execution directories are cleaned up automatically.

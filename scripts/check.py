@@ -80,7 +80,7 @@ def main():
         case = cases[args.case]
         require(not case['files'], 'Only text-only cases can be exported')
         print(skill)
-        for filename in ('audit-matrix.md', 'document-patterns.md'):
+        for filename in ('audit-matrix.md', 'document-patterns.md', 'fix-verification.md'):
             print((REFERENCES / filename).read_text(encoding='utf-8'))
         print('\n## 用户请求\n\n' + case['prompt'])
         return

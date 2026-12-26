@@ -6,7 +6,7 @@
 
 Why did the team turn this feature down last time? Does that constraint still apply? This [Agent Skill](https://agentskills.io/specification) traces earlier decisions and turns differences between old and new requirements into a proposed scope and acceptance checks. It also audits engineering standards, reviews evidence for fixes, and turns recurring failures into reusable rules.
 
-The default is read-only. The skill edits Markdown in the target project only when explicitly asked to create or update standards or lessons.
+Audits and previews are read-only. When asked to create or update project guidance, the skill edits Markdown. When a development task authorizes both a fix and test execution, it can verify the fix in isolation.
 
 ## Quick start
 
@@ -118,9 +118,9 @@ The [audit matrix](references/audit-matrix.md) covers 14 dimensions. Small proje
 
 ## Permissions and evaluation
 
-The skill reviews existing evidence and recommends acceptance checks. It does not run target code, revert a workspace, edit CI or permissions, start monitoring, send messages, merge, deploy, or publish. Authorized project members perform the suggested runtime checks. Review your client's file access and model data settings. Remove credentials and private information from shared examples.
+The [repair verification guide](references/fix-verification.md) shows how to verify that a regression test catches the original defect in an authorized development task. Revert checks run in isolation and preserve the original workspace. When the comparison is inconclusive, the delivery record identifies the missing evidence and the next check.
 
-The repository includes [19 evaluation scenarios](evals/evals.json) covering new projects, existing documentation, partially superseded decisions, unavailable history, missing verification records, cross-channel reports, and project-specific promotion rules. Static checks cover metadata, documentation links, and case structure. See [Contributing](CONTRIBUTING.md) to run a separate behavior evaluation.
+The repository includes [26 evaluation scenarios](evals/evals.json) covering repair verification, decision scope, Bootstrap, feedback, and lessons. CI checks skill metadata, documentation links, and case structure. See [Contributing](CONTRIBUTING.md) for isolated behavior evaluation and the local Codex file regression.
 
 ## Background and license
 
