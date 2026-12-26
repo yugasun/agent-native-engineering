@@ -1,196 +1,95 @@
 # Agent Native Engineering
 
-[简体中文](README.md) | English
+[简体中文](README.md) · English · [MIT](LICENSE) · [Contributing](CONTRIBUTING.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-blue)](https://agentskills.io/)
+**Check whether your engineering standards hold up against the designs, tests, and delivery records in your repository.**
 
-**Help agents understand your project's engineering standards, and help your team improve those standards over time.**
+A pull request says all 37 tests passed. Would the new test catch the crash the user reported? Did the released build include the fix? Did the reporter hear what was verified? This [Agent Skill](https://agentskills.io/specification) traces the evidence, identifies gaps, and suggests concrete acceptance criteria.
 
-Inspired by the engineering practices of [Magpie](https://github.com/yetone/magpie), Agent Native Engineering is an Agent Skill for establishing standards in new software projects, auditing existing repositories, and learning from past engineering failures.
-
-## Why this skill?
-
-Agents are getting faster at writing code, but familiar engineering problems remain:
-
-- Every new session requires another explanation of project context and decisions that were already settled.
-- `AGENTS.md` keeps growing, yet agents still struggle to find the right documentation before changing a module.
-- All tests pass, but the user's original problem remains unresolved.
-- The same mistakes recur because lessons from previous fixes never reach subsequent tasks.
-- Documentation requires passing tests before a release, but CI may not actually enforce that requirement.
-- A fix PR says "all tests pass" but never shows the test failing without the fix.
-
-A better model alone cannot solve these problems. Agents also need reliable project knowledge, verifiable engineering constraints, and feedback from real development work.
-
-This skill helps teams build those foundations using evidence from their own repositories, rather than copying another project's standards wholesale.
+The default is read-only. The skill edits Markdown in the target project only when explicitly asked to create or update standards or lessons.
 
 ## Quick start
 
-### 1. Install the skill
-
-This project follows the [Agent Skills](https://agentskills.io/) specification. Install it with the [skills CLI](https://github.com/vercel-labs/skills), which requires Node.js 22.20 or later.
-
-Run this from the root of your target project:
+From the root of the project you want to check, run the command below and select your client when prompted. Use a version of Node.js and npm compatible with the [skills CLI](https://github.com/vercel-labs/skills).
 
 ```bash
 npx skills add yugasun/agent-native-engineering --skill agent-native-engineering
 ```
 
-Select your coding agent when prompted, such as Claude Code, Codex, or Cursor. Installation is project-scoped by default. To make the skill available across projects, install it globally:
+Open the project in an Agent Skills client such as Codex or Claude Code. The instructions and reference material are in Chinese. You can request an English report.
+
+```text
+Use agent-native-engineering for a read-only audit in English. Trace one critical
+user journey through the project guide, implementation, tests, and CI. Rank
+findings by risk, cite evidence, and give a minimal acceptance check for each.
+Flag what you couldn't verify. Leave files unchanged.
+```
+
+<details>
+<summary>Global installation, SSH, and local development</summary>
+
+To use the skill across projects, install it globally.
 
 ```bash
 npx skills add yugasun/agent-native-engineering --skill agent-native-engineering -g
 ```
 
-You can also install using the SSH URL:
+If you use GitHub over SSH, you can install from the Git URL.
 
 ```bash
 npx skills add git@github.com:yugasun/agent-native-engineering.git --skill agent-native-engineering
 ```
 
-See the [skills CLI documentation](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add) for supported clients and installation options. The skill and its reference documents are currently written in Chinese; you can request reports or generated documentation in English.
+To try unpublished changes from a local checkout, run the following in a sibling project. Adjust the path to your checkout as needed.
 
-### 2. Use it in your project
-
-Open the target project in your agent and start with a prompt such as:
-
-```text
-Use agent-native-engineering to audit this project's engineering standards.
-Check whether its documentation, tests, CI configuration, and code agree.
-Provide prioritized recommendations and acceptance criteria.
-Do not modify any files yet.
+```bash
+npx skills add ../agent-native-engineering --skill agent-native-engineering
 ```
 
-Choose one of three modes depending on your task:
+For manual installation, copy `SKILL.md`, `references/`, and `LICENSE` together into `agent-native-engineering/` under your client's skills directory. Using the skill requires no Python scripts.
 
-| Mode | When to use it | Example prompt |
+</details>
+
+## Choose a task
+
+Describe the outcome and scope in plain language. For a single request, PR, or report, the skill focuses on the relevant evidence.
+
+| Mode | Example request | What you get |
 | --- | --- | --- |
-| **Audit** | Find gaps in existing standards and enforcement mechanisms | Audit this project's engineering standards for agents. |
-| **Bootstrap** | Establish or complete the documentation needed for agent-assisted development | Fill in the missing engineering standards, reusing existing documentation wherever possible. |
-| **Learn** | Turn recurring mistakes and rework into durable improvements | Review LESSONS and recommend which lessons should become formal standards. |
+| **Audit** | Check whether a vendor price cut changes the decision in our ADR. | Original trade-offs, changed facts, outstanding costs, and options for the decision owner |
+| **Bootstrap** | Add fix verification to the existing developer guide for my personal CLI. | Minimal documentation edits, checks performed, and any unverified items. Existing commands and entry points stay in place |
+| **Learn** | Review reworked PRs and LESSONS. Only recommend which lessons to promote. | Independent incidents, causes, evidence of enforcement gaps, and ways to verify improvements |
 
-Audit is the default, read-only mode. The skill modifies relevant Markdown documents only when you explicitly ask it to fill in or update standards.
+Asking for a preview or advice keeps every mode read-only. If repository access is unavailable, provide redacted excerpts. The report will state the limits of that evidence.
 
-## What does the output look like?
+## Sample audit
 
-Consider a hypothetical desktop application supporting macOS and Windows. Its `AGENTS.md` requires passing tests before release, but tests run only in the pull request workflow, and the release workflow shows no test prerequisite.
+Imagine a desktop app where `test.yml` runs on PRs and `release.yml` publishes on tags. A fix shipped in v2.1. The issue is closed, with no runtime results or reporter confirmation. An excerpt from the report might look like this.
 
-Based on that static evidence, the skill might produce an audit like this:
+| Priority | Evidence and finding | Minimum acceptance check |
+| --- | --- | --- |
+| P1 | The release workflow shows no test dependency. Remote protections are unknown. | Verify that the gate covers the release commit. Show in isolation that a failing test blocks publication. |
+| P1 | The PR gives only a passing count. The regression test's ability to catch the defect remains unknown. | Keep the test and remove only the fix. Record the test name and the failure caused by the reported behavior. Restore the fix and show the same test passing. Have a reviewer reproduce it on the reviewed commit. |
+| P2 | The original thread lacks the version, verification results, and user confirmation. | Tell the reporter that v2.1 is available, specify which results are missing and what needs checking, and request confirmation. |
 
-| Priority | Finding and evidence | Recommendation | Acceptance criteria |
-| --- | --- | --- | --- |
-| P1 | `release.yml` shows no dependency on successful tests; external protections are unknown. | Verify the release gate and bind test evidence to the release candidate. | Releases cannot proceed if required test conditions are unmet. |
-| P1 | A fix PR records only "tests pass", with no evidence of the test failing without the fix. | Make revert verification an acceptance condition. | With the fix removed, the target test fails with a real `FAIL` naming the behavior; after restoring it, the test passes, and a reviewer reproduces this. |
-| P1 | The README declares support for two platforms, but no runtime records are available. | Define real-environment verification based on the impact of each change. | Record the actual platform, version, results, and unverified cases. |
-| P2 | `AGENTS.md` contains only general quality requirements. | Link to existing architecture and development guides, and define task acceptance requirements. | Agents can locate relevant standards, checks, and acceptance criteria. |
+Build errors, skipped tests, and environment failures cannot establish regression coverage. Solo projects can record self-checks and indicate whether anyone independently verified the result. Existing review requirements still apply.
 
-This is an illustrative example, not a finding about an actual project. Small projects receive a concise report focused on actionable findings and acceptance criteria; complex or high-risk projects receive a full assessment matrix. Both cover applicable dimensions, evidence limitations, and proposed documentation changes.
+## How it adapts to your repository
 
-The skill distinguishes **satisfied, partially satisfied, missing, conflicting, unconfirmed, and not applicable**. The existence of a policy document does not prove that its rules are enforced, and unavailable evidence about remote configuration does not establish that a protection is absent.
+- **Find the authoritative source.** Follow task-specific links from `AGENTS.md` or `CLAUDE.md` to designs and past discussions. Compare changed constraints and ongoing maintenance costs before asking an owner to revisit a decision.
+- **Trace feedback through delivery.** Link duplicate community and social reports while retaining each original thread. Track the merge, available release, verification results, and user confirmation separately.
+- **Learn from rework.** By default, independent failures with the same cause on three distinct dates qualify a lesson for consideration. Project thresholds take precedence. Count repeated accounts of an incident once. Investigate enforcement when a rule already exists and flag serious risks immediately.
 
-## A fix must fail without it
+The [audit matrix](references/audit-matrix.md) covers 14 dimensions. Small projects get related findings grouped together. Complex or high-risk projects get a detailed assessment. The [documentation guide](references/document-patterns.md) covers entry points, behavioral contracts, acceptance records, and lesson promotion.
 
-Magpie's code standards require every fix to come with a test that fails without it. Put the old code back and the new test must fail with a real `FAIL` that names the behavior; a compile error or a skipped test does not count. Restore the fix, confirm the test passes, and record the test name and failure message in the commit.
+## Permissions and evaluation
 
-This step separates a test that guards the logic from one that never reaches it. A single green run says far less than it appears to. The skill checks for this evidence during an audit and writes it into acceptance criteria when filling in standards.
+The skill reviews existing evidence and recommends acceptance checks. It does not run target code, revert a workspace, edit CI or permissions, start monitoring, send messages, merge, deploy, or publish. Authorized project members perform the suggested runtime checks. Review your client's file access and model data settings. Remove credentials and private information from shared examples.
 
-## What does it check?
+The repository includes [13 evaluation scenarios](evals/evals.json) covering missing verification records, cross-channel reports, project-specific promotion rules, and more. Static checks cover metadata, documentation links, and case structure. See [Contributing](CONTRIBUTING.md) to run a separate behavior evaluation.
 
-The [complete audit matrix](references/audit-matrix.md) contains 14 dimensions, tailored to the needs of each project:
+## Background and license
 
-| Area | Dimensions |
-| --- | --- |
-| Project knowledge | Agent context, product decisions and scope, subsystem design |
-| Implementation | Change scope, testing and regression coverage, fix verification, real environments |
-| Collaboration and delivery | Review and delivery evidence, parallel work isolation, release and quality gates |
-| User collaboration | Feedback handling, contributions and risk |
-| Continuous improvement | Retrospectives and knowledge, outcome measurement |
+Yuga Sun's [article about Magpie's engineering workflow](https://yugasun.com/post/magpie-agent-native-software-development) describes the practices behind this project. Thanks to [yetone](https://github.com/yetone) and [Magpie](https://github.com/yetone/magpie) for sharing their work. See the [sources and adaptation notes](references/sources.md).
 
-## Which documents does it help create?
-
-There is no mandatory directory layout. The skill identifies existing authoritative documentation first, then proposes additions or updates based on actual gaps.
-
-| Suggested document | Purpose |
-| --- | --- |
-| `AGENTS.md` or `CLAUDE.md` | Agent instruction entry point, directing agents to relevant standards for each task |
-| `docs/code-standards.md` | Requirements for code changes, regression tests, review, and acceptance |
-| `docs/subsystems/` | Module responsibilities, runtime paths, and behavioral contracts |
-| Product documentation or ADRs | Confirmed product trade-offs, design rationale, and conditions for revisiting decisions |
-| `LESSONS.md` | Evidence-backed lessons, candidate rules, and promotion records |
-| `CONTRIBUTING.md` | Feedback handling, contribution review, and maintainer decision boundaries |
-| Release or acceptance guide | Supported environments, verification status, and release approval requirements |
-
-For example, a small internal CLI that already has `AGENTS.md` and `docs/dev-guide.md` may only need incremental updates to its development guide, not a new collection of policy files.
-
-See the [documentation patterns guide](references/document-patterns.md) for details.
-
-## Let engineering standards evolve from real work
-
-One particularly useful practice in Magpie is recording problems discovered during rework in `LESSONS.md`, then incorporating recurring lessons into formal engineering standards.
-
-```mermaid
-flowchart TD
-    A[Engineering task] --> B[Verification and review]
-    B --> C[Failure and rework evidence]
-    C --> D[Candidate lesson]
-    D --> E{Existing rule?}
-    E -->|Yes| F[Review enforcement and verification]
-    E -->|No| G{Promotion criteria met?}
-    G -->|No| H[Retain candidate lesson]
-    G -->|Yes| I[Recommend updating formal standards]
-    F --> J[Recommend verifiable improvements]
-    I --> J
-    J --> K[Check recurrence in later tasks]
-    K --> A
-```
-
-The skill adapts this approach. By default, it treats independent failures on three distinct dates as the threshold for considering a lesson for promotion, unless the project already defines its own threshold. Multiple reports of the same incident do not count as independent recurrences. If a rule already exists but keeps failing, investigate its enforcement mechanism first. Serious problems should be escalated to maintainers immediately, without waiting for the threshold.
-
-When a requirement can be verified through a test or automated check, prefer recommending such an enforceable constraint over adding another prompt instruction. More rules, commits, or releases do not, by themselves, demonstrate better quality.
-
-## Scope and boundaries
-
-This is a skill for engineering standards audits and documentation maintenance, not an autonomous development or release system. It does not initiate continuous monitoring, execute untrusted external code, modify CI configuration or permissions, merge code, deploy, publish releases, or send messages. For these activities, it provides recommendations and acceptance criteria for project owners to consider separately.
-
-Unconfirmed product decisions, environment capabilities, and approval policies are not presented as established project standards. Tests that were never executed are not reported as passing.
-
-## Repository structure
-
-```text
-agent-native-engineering/
-├── SKILL.md                     # Skill entry point
-├── references/
-│   ├── audit-matrix.md          # Engineering audit matrix
-│   ├── document-patterns.md     # Documentation and lesson promotion
-│   └── sources.md               # Public research sources
-├── evals/
-│   └── evals.json               # Reusable evaluation scenarios
-├── README.md                    # Chinese README
-├── README.en.md                 # English README
-├── CONTRIBUTING.md
-└── LICENSE
-```
-
-## Evaluation and contributing
-
-The repository includes eight [evaluation scenarios](evals/evals.json):
-
-- **Desktop application audit:** distinguish policy requirements, CI configuration, and actual verification evidence.
-- **Small Python CLI bootstrap:** reuse existing documentation rather than introduce unnecessary governance processes.
-- **Lesson promotion:** distinguish duplicate reports, independent recurrences, ineffective existing rules, and serious incidents.
-- **Concise CLI audit:** consolidate related findings and avoid repetitive reporting.
-- **Minimal documentation patch:** link to authoritative source files instead of duplicating implementation and test details.
-- **Revert verification:** distinguish "tests pass" from evidence that the test fails without the fix.
-- **Feedback and decision closure:** report the released version, explain rejections, and require owner confirmation before reversing an existing trade-off.
-- **Post-merge retrospective:** derive candidate lessons from review of merged work; check enforcement first when a rule already exists.
-
-The initial skill passed manual assessment of the first three independent agent simulation scenarios. A subsequent end-to-end test installed the skill from GitHub and exercised Audit, Bootstrap, and Learn with Codex on a local Python CLI demo. The final two regression scenarios address findings from that test. The revert-verification, feedback-closure, and post-merge retrospective scenarios come from the analysis of Magpie's public practice and have not yet been run as independent agent evaluations. Large-project validation and cross-model benchmarks have not yet been completed.
-
-Contributions to the audit matrix, rule-writing guidance, and evaluation scenarios are welcome. See the [contribution guide](CONTRIBUTING.md) before submitting changes (currently in Chinese).
-
-## Acknowledgments and license
-
-Thanks to [yetone](https://github.com/yetone) for sharing Magpie's engineering practices, particularly its [code standards](https://github.com/yetone/magpie/blob/main/docs/code-standards.md), [subsystem design references](https://github.com/yetone/magpie/blob/main/docs/subsystems/README.md), and [LESSONS.md](https://github.com/yetone/magpie/blob/main/LESSONS.md). See the [research sources and adaptation notes](references/sources.md) for more detail.
-
-This is an independent skill. It is not affiliated with the official Magpie project and does not require Magpie to be installed.
-
-[MIT License](LICENSE)
+This independent project requires no Magpie installation. Released under the [MIT License](LICENSE).

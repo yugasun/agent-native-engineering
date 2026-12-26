@@ -2,3 +2,7 @@
 __pycache__/
 .venv/
 *-workspace/
+.skill-up.yaml
+.env
+.env.*
+!.env.example
